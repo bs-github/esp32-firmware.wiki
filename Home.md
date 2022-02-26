@@ -1,9 +1,9 @@
 Dieses Projekt ermöglicht, die Tinkerforge WARP-Firmware als Alternative für die [EN+ 11kW Smart Home Series Wallbox](https://www.en-plustech.com/smart-home-series-ce.html) (AC011K-AE-25) zu verwenden, die z.B. von Autoaid als _Intelligent Wallbox 11kW_ und von Entratek als _Power Dot Eco_ erhältlich ist.
 
 # Warum eine alternative Firmware?
-Die ursprüngliche ESP-Firmware benötigt eine dauerhafte Internetverbindung, um mit einem zentralen OCPP-Server zu kommunizieren. Die Steuerung und Überwachung des Ladevorgangs erfolgt über eine Smartphone-APP, die ebenfalls mit diesem zentralen Server kommuniziert. Das kann für Unternehmen nützlich sein, die ihren Kunden alle Ladevorgänge in Rechnung stellen. Für den privaten Gebrauch wollen Sie aber vielleicht nicht alle Ihre Zugangs- und Transaktionsdaten auf einem zentralen Server speichern.
+Die ursprüngliche ESP-Firmware benötigt eine dauerhafte Internetverbindung, um mit einem zentralen OCPP-Server zu kommunizieren. Die Steuerung und Überwachung des Ladevorgangs erfolgt über eine Smartphone-App, die ebenfalls mit diesem zentralen Server kommuniziert. Das kann für Unternehmen nützlich sein, die ihren Kunden alle Ladevorgänge in Rechnung stellen. Für den privaten Gebrauch wollen Sie aber vielleicht nicht alle Ihre Zugangs- und Transaktionsdaten auf einem zentralen Server speichern.
 
-In der alternativen WARP-Firmware läuft ein Webserver, der eine Benutzeroberfläche über jeden Standard-Webbrowser auf Ihrem Smartphone, Tablet oder PC bereit stellt. Er kann sich mit Ihrem WiFi-Heimnetzwerk verbinden oder als Access Point sein eigenes WiFi-Netzwerk bereitstellen. Die Überwachung und Steuerung des Ladevorgangs ist auch über universelle APIs möglich.
+In der alternativen WARP-Firmware läuft ein Webserver, der eine Benutzeroberfläche über jeden Webbrowser auf Ihrem Smartphone, Tablet oder PC bereit stellt. Er kann sich mit Ihrem WiFi-Heimnetzwerk verbinden oder als Access Point sein eigenes WiFi-Netzwerk bereitstellen. Die Überwachung und Steuerung des Ladevorgangs ist auch über universelle APIs möglich.
 
 # Safety first
 Die Hauptplatine der Wallbox enthält zwei Mikroprozessoren mit den folgenden Aufgaben:
@@ -35,21 +35,22 @@ Zusätzlich gibt es eine **Aufsteckplatine** mit folgenden Funktionen:
 Der GD-Chip kommuniziert mit dem ESP32 und der Aufsteckplatine über getrennte serielle UART-Verbindungen. Wenn eine Micro-SD-Karte eingesteckt ist, speichert die Original-Firmware darauf Log-Files. Die CAN-Schnittelle und die RS485-Schnittstelle werden von der Firmware derzeit nicht verwendet.
 
 Dieses Projekt ersetzt nur die ESP32-Firmware. Alle sicherheitsrelevanten Funktionen, für die der GD-Chip zuständig ist, bleiben erhalten.
-Je nachdem, wann und wo Sie Ihre Wallbox gekauft haben, kann auch der GD-Chip unterschiedliche Firmware-Versionen enthalten. Wir sind zuversichtlich, dass unsere alternative ESP32-Firmware mit all diesen GD-Firmware-Versionen funktioniert. Bei Bedarf könnte unsere ESP32-Firmware den GD-Chip sogar direkt mit einer unterstützten Version flashen. Die entsprechenden Funktionen sind bereits enthalten, wegen rechtlicher Unwegbarkeiten liefern wir aber die nötigen Firmware-Daten nicht mit. 
 
 # Vorsicht ist die Mutter der Porzellankiste
-Zunächst ein unvermeidlicher Hinweis: Das Arbeiten an der geöffneten Wallbox geschieht auf eingene Gefahr! Die Bauteile im linken und unteren Bereich führen Netzspannung! Nicht berühren - Lebensgefahr! Falsch hergestellte Verbindungen können die Wallbox oder Ihren Computer beschädigen.
+Zunächst ein unvermeidlicher Hinweis:
+>Das Arbeiten an der geöffneten Wallbox geschieht auf eigene Gefahr! Die Bauteile im linken und unteren Bereich führen Netzspannung! Nicht berühren - Lebensgefahr! Falsch hergestellte Verbindungen können die Wallbox oder Ihren Computer beschädigen.
+
 Sie können bei ausgeschalteter Wallbox die Aufsteckplatine mit der LED-Leiste und dem RFID-Kartenleser abziehen, um besser an die Steckverbinder zu kommen. Die Wallbox funktioniert auch bei abgezogener Platine.
 
 Es ist immer eine gute Idee, zuerst die Original-Firmware zu sichern, um einen sicheren Weg zurück zu haben.
 
-Beim GD-Chip ist das optional und nur nötig, wenn Sie auch diesen Chip flashen wollen. Dazu reicht ein günstiges ST-Link V2 Mini STM32 USB-Programmier-Stick in Verbindung mit dem STM32 ST-LINK Utility.
+Beim GD-Chip ist das optional und nur nötig, wenn Sie auch diesen Chip flashen wollen. Dazu reicht ein günstiges ST-Link V2 Mini STM32 USB-Programmier-Stick in Verbindung mit dem [STM32 ST-LINK Utility](https://www.st.com/en/development-tools/stsw-link004.html).
 1. Verbinden Sie die Pins GND, SWCLK und SWDIO des Programmiergeräts mit GND, JTCK bzw. JTMS auf dem Mainboard der Wallbox.
 2. Verbinden Sie den Programmier-Stick mit dem PC, schalten Sie die Wallbox ein und starten Sie auf dem PC das STM32 ST-LINK Utility.
 3. Stellen Sie folgendes ein: Address 0x8000000, Size 0x80000, Data width 32 bits.
 4. Wählen Sie "Connect to the target", lesen Sie den Inhalt aus und speichern Sie ihn als Datei.
 
-Zum Sichern und Programmieren des ESP32 benötigen Sie einen USB-Seriell-Konverter und [esptool](https://github.com/espressif/esptool/releases). Es gibt massenweise Anleitungen dazu im Internet. Mit der Python-Kommandozeilenversion von esptool können Sie wie folgt vorgehen:
+Zum Sichern und Programmieren des ESP32 benötigen Sie einen USB-Seriell-Konverter für 3,3-Volt-Signale und [esptool](https://github.com/espressif/esptool/releases). Es gibt massenweise Anleitungen dazu im Internet. Mit der Python-Kommandozeilenversion von esptool können Sie wie folgt vorgehen:
 1. Verbinden Sie GND, TxD, RxD des USB-Seriell-Konverters mit GND, RXD0, TXD0 des Wallbox-Mainboards. Achten Sie darauf, dass TxD mit RXD0 und RxD mit TXD0 verbunden ist.
 2. Verbinden Sie GPIO0 mit GND, um den ESP32 in den Programmiermodus zu versetzen.
 3. Schließen Sie den Konverter an Ihren PC an und schalten Sie die Wallbox ein.
@@ -62,8 +63,26 @@ Zum Sichern und Programmieren des ESP32 benötigen Sie einen USB-Seriell-Konvert
 2. Dann laden Sie die neueste ESP32-Firmware herunter und flashen Sie diese: `esptool.py --baud 460800 --port COM3 --flash_freq 40m -z --flash_mode dout --flash_size detect 0x1000 <Dateiname>.bin`
 3. Trennen Sie GPIO0 von GND und drücken Sie die Reset-Taste SW1 auf dem Wallbox-Mainboard oder schalten Sie es aus und wieder ein, um die alternative Firmware zu starten.
 4. Verbinden Sie sich mit dem neuen WiFi-Netzwerk **warp8enplus-** der Wallbox und öffnen Sie http://10.0.0.1 in einem Webbrowser zum Testen oder Konfigurieren der WLAN-Einstellungen.
+
 Das war's.
+
 Auf neuere Versionen können Sie ab jetzt direkt in der WARP-Firmware aktualisieren. Achten Sie darauf, dass Sie nur Versionen aus dem Zweig WARP for other Hardware verwenden.
+
+# Unterstütze GD-Firmwares
+Je nachdem, wann und wo Sie Ihre Wallbox gekauft haben, kann auch der GD-Chip unterschiedliche Firmware-Versionen enthalten. Getestet haben wir 
+* 1.0.1435
+* 1.1.212
+* 1.1.258
+* 1.1.538
+* 1.1.805
+* 1.1.812
+
+Auf den ersten Blick waren keine Funktionsunterschiede erkennbar. Einzig die Version 1.1.212 verhält sich anders. Hier ist die maximale Stromstärke zwar in Schritten von 1 Ampere einstellbar, in der Praxis werden aber nur 8A, 10A, 13A und 16A genutzt. Dafür bleibt die Wallbox hier auch nachdem die Batterie voll geladen ist in Bereitschaft, so dass jederzeit z.B. die Vorklimatisierung gestartet werden kann. Die anderen Versionen schalten ab. Umschalten von 3 Phasen auf eine Phase lässt die Hardware nicht zu.
+
+Wir sind zuversichtlich, dass unsere alternative ESP32-Firmware auch mit anderen GD-Firmware-Versionen funktioniert.
+Welche Version vorhanden ist, zeigt das WARP-Ereignisprotokoll, das Sie in der WARP-Oberfläche unter System ansehen können, kurz nach dem Einschalten. Sollten Sie eine noch nicht getestete Version haben, wären wir über Feedback dankbar.
+
+Bei Bedarf könnte unsere ESP32-Firmware den GD-Chip sogar direkt mit einer unterstützten Version flashen. Die entsprechenden Funktionen sind bereits enthalten, wegen rechtlicher Unwegbarkeiten liefern wir aber die nötigen Firmware-Daten nicht mit.
 
 # Der Weg zurück
 Sollten Sie zu der ursprünglichen ESP32-Firmware zurückkehren wollen, gehen Sie wie folgt vor:
