@@ -1,82 +1,82 @@
-# Purpose
-This project allows you to use the Tinkerforge WARP firmware as an alternative for the [EN+ 11kW Smart Home Series wallbox](https://www.en-plustech.com/smart-home-series-ce.html) (AC011K-AE-25) which is available for example from Autoaid as Intelligent Wallbox 11kW and from Enkratek as Power Dot Eco.
+Dieses Projekt ermöglicht, die Tinkerforge WARP-Firmware als Alternative für die [EN+ 11kW Smart Home Series Wallbox](https://www.en-plustech.com/smart-home-series-ce.html) (AC011K-AE-25) zu verwenden, die z.B. von Autoaid als _Intelligent Wallbox 11kW_ und von Entratek als _Power Dot Eco_ erhältlich ist.
 
-The AC011K-AE-25 mainboard contains two microprocessors with the following tasks:
+# Warum eine alternative Firmware?
+Die ursprüngliche ESP-Firmware benötigt eine dauerhafte Internetverbindung, um mit einem zentralen OCPP-Server zu kommunizieren. Die Steuerung und Überwachung des Ladevorgangs erfolgt über eine Smartphone-APP, die ebenfalls mit diesem zentralen Server kommuniziert. Das kann für Unternehmen nützlich sein, die ihren Kunden alle Ladevorgänge in Rechnung stellen. Für den privaten Gebrauch wollen Sie aber vielleicht nicht alle Ihre Zugangs- und Transaktionsdaten auf einem zentralen Server speichern.
 
-**GD32F103 (GD)**
-* communication with the car
-* Over current protection
-* Residual current protection
-* Ground protection
-* Surge protection
-* Over/Under voltage protection
-* Over/Under frequency protection
-* Over/Under temperature protection
-* Metering of voltages, currents and energy
-* Relais control
-
-**ESP32 WROVER**
-* WiFi communication
-* Start and stop the charging process
-* Control the charging power limit
-* SD card access
-* CAN interface
-* RS485 interface
-
-Additionally there is an **interface board** providing the following functions:
-* RFID card reader
-* LED status signalling
-
-The GD communicates with the ESP32 and the interface board over seperate serial UART connections.
-
-# Why to use an alternative firmware
-The original ESP firmware needs an internet connection to talk to a central OCPP server. Controling and monitoring the charging process is done from a smartphone APP that also communicates with that central server. This may be usefull for companies billing their customers for all charging sessions. For private use, however, you might not want to store all your access and transaction data on a central server.
-
-In the alternative WARP firmware, the ESP32 runs a web server allowing access to its user interface through any standard web browser available on your smart phone, tablet or PC. It can connect to your home WiFi network or provide its own network as an access point. Monitoring and controlling the charging session is also possible through APIs.
+In der alternativen WARP-Firmware läuft ein Webserver, der eine Benutzeroberfläche über jeden Standard-Webbrowser auf Ihrem Smartphone, Tablet oder PC bereit stellt. Er kann sich mit Ihrem WiFi-Heimnetzwerk verbinden oder als Access Point sein eigenes WiFi-Netzwerk bereitstellen. Die Überwachung und Steuerung des Ladevorgangs ist auch über universelle APIs möglich.
 
 # Safety first
-Note that we are replacing only the ESP32 firmware. All security relevant features provided by the GD chip remain in place.
-Depending on when and where you bought your wallbox, also the GD chip might have different firmware versions. We are confident that our ESP32 alternative firmware will work with all those GD firmware versions. If needed, our ESP32 firmware can directly flash the GD chip with a supported one.
+Die Hauptplatine der Wallbox enthält zwei Mikroprozessoren mit den folgenden Aufgaben:
 
-# Backing up what you have
-It is always a good idea to first back up the original firmwares to have a safe way back.
+**GD32F103 (GD)**
+* Kommunikation mit dem Auto
+* Überstromschutz
+* Fehlerstromschutz
+* Erdungsschutz
+* Überspannungsschutz
+* Über-/Unterspannungsschutz
+* Über-/Unterfrequenzschutz
+* Über-/Untertemperaturschutz
+* Messung von Spannungen, Strömen und Energie
+* Relaissteuerung
 
-Backing up the GD chip content is optional and only recommended if you plan to flash also that chip. A cheap ST Link V2 Mini STM32 USB programming unit in connection with the STM32 ST-LINK utility does the trick.
-1. Connect the programming unit pins GND, SWCLK and SWDIO to GND, JTCK and JTMS on the wallbox mainboard respectively.
-2. Connect the programming unit to the PC, power up the wallbox and start the STM32 ST-LINK utility.
-3. Enter address 0x8000000, size 0x80000, data width 32 bits.
-4. Connect to the target, read the content and save it as a file.
+**ESP32 WROVER**
+* WiFi-Kommunikation
+* Start und Stopp des Ladevorgangs
+* Kontrolle der maximalen Ladeleistung
+* SD-Karten-Zugang
+* CAN-Schnittstelle
+* RS485-Schnittstelle
 
-For backing up and programming the ESP32, you need a USB to serial converter and esptool. There are tons of howtos for this on the web. With the Python command line version of esptool you can proceed like this:
-1. Connect GND, TxD, RxD of the USB to serial converter to GND, RXD0, TXD0 of the wallbox mainboard respectively. Be sure that TxD connects to RXD0 and RxD to TXD0.
-2. Connect GPIO0 to GND to force the ESP32 into programming mode.
-3. Plug in the converter to your PC and power up the wallbox.
-4. Open a command line interface and enter `esptool.py --baud 460800 --port COM3 read_flash 0x0 0x800000 ESP-backup-8MB.bin`
-> If esptool fails to connect, check the USB port number and press the reset button on the wallbox mainboard again.
-> The flash content should be saved to a file named ESP-backup-8MB.bin.
+Zusätzlich gibt es eine **Aufsteckplatine** mit folgenden Funktionen:
+* RFID-Kartenleser
+* LED-Statusanzeige
 
-# Flashing the alternative firmware
-1. To flash the WARP firmware, continue with first erasing the existing content: `esptool.py --chip esp32 erase_flash`
-2. Then download the latest ESP32 firmware and flash it: `esptool.py --baud 460800 --port COM3 --flash_freq 40m -z --flash_mode dout --flash_size detect 0x1000 <filename>.bin`
-3. Disconnect GPIO0 from GND and press the reset button on the wallbox mainboard or power it off and on to start the alternative firmware.
-4. Connect to the new WiFi Network **warp8enplus-** and open http://10.0.0.1 in a web browser for testing or configuring your wlan settings.
-5. Enjoy!
+Der GD-Chip kommuniziert mit dem ESP32 und der Aufsteckplatine über getrennte serielle UART-Verbindungen. Wenn eine Micro-SD-Karte eingesteckt ist, speichert die Original-Firmware darauf Log-Files. Die CAN-Schnittelle und die RS485-Schnittstelle werden von der Firmware derzeit nicht verwendet.
 
-# The way back
-If you should want to return to the saved ESP32 firmware version proceed as follows:
-1. Connect GPIO0 with GND to get the ESP32 into programming mode by resetting it.
-2. Erase the existing content: `esptool.py --chip esp32 erase_flash`
-3. Flash the saved firmware: `esptool.py --chip esp32 --port COM3 write_flash -z --flash_size detect 0x0 ESP-backup-8MB.bin`
-4. Disconnect GPIO0 from GND and press the reset button on the wallbox mainboard or power it off and on to get back to where you came from.
-You will have to reconnect the wallbox to your wifi network again.
+Dieses Projekt ersetzt nur die ESP32-Firmware. Alle sicherheitsrelevanten Funktionen, für die der GD-Chip zuständig ist, bleiben erhalten.
+Je nachdem, wann und wo Sie Ihre Wallbox gekauft haben, kann auch der GD-Chip unterschiedliche Firmware-Versionen enthalten. Wir sind zuversichtlich, dass unsere alternative ESP32-Firmware mit all diesen GD-Firmware-Versionen funktioniert. Bei Bedarf könnte unsere ESP32-Firmware den GD-Chip sogar direkt mit einer unterstützten Version flashen. Die entsprechenden Funktionen sind bereits enthalten, wegen rechtlicher Unwegbarkeiten liefern wir aber die nötigen Firmware-Daten nicht mit. 
 
-# Known issues
-Since this is a beta version, a number of functions are not yet implemented or lead to strange effects. Some of these issues are:
-* Time is set to some date in the past.
-* The AP mode can not be swithed off.
-* Using the 16A button might show an error message.
-* Meter data is only shown in the log.
-* RFID handling is not implemented. Currently any RFID card can be used to start or stop the charging session.
-* DNS is not working. Use IP addresses for now.
+# Vorsicht ist die Mutter der Porzellankiste
+Zunächst ein unvermeidlicher Hinweis: Das Arbeiten an der geöffneten Wallbox geschieht auf eingene Gefahr! Die Bauteile im linken und unteren Bereich führen Netzspannung! Nicht berühren - Lebensgefahr! Falsch hergestellte Verbindungen können die Wallbox oder Ihren Computer beschädigen.
+Sie können bei ausgeschalteter Wallbox die Aufsteckplatine mit der LED-Leiste und dem RFID-Kartenleser abziehen, um besser an die Steckverbinder zu kommen. Die Wallbox funktioniert auch bei abgezogener Platine.
 
- 
+Es ist immer eine gute Idee, zuerst die Original-Firmware zu sichern, um einen sicheren Weg zurück zu haben.
+
+Beim GD-Chip ist das optional und nur nötig, wenn Sie auch diesen Chip flashen wollen. Dazu reicht ein günstiges ST-Link V2 Mini STM32 USB-Programmier-Stick in Verbindung mit dem STM32 ST-LINK Utility.
+1. Verbinden Sie die Pins GND, SWCLK und SWDIO des Programmiergeräts mit GND, JTCK bzw. JTMS auf dem Mainboard der Wallbox.
+2. Verbinden Sie den Programmier-Stick mit dem PC, schalten Sie die Wallbox ein und starten Sie auf dem PC das STM32 ST-LINK Utility.
+3. Stellen Sie folgendes ein: Address 0x8000000, Size 0x80000, Data width 32 bits.
+4. Wählen Sie "Connect to the target", lesen Sie den Inhalt aus und speichern Sie ihn als Datei.
+
+Zum Sichern und Programmieren des ESP32 benötigen Sie einen USB-Seriell-Konverter und [esptool](https://github.com/espressif/esptool/releases). Es gibt massenweise Anleitungen dazu im Internet. Mit der Python-Kommandozeilenversion von esptool können Sie wie folgt vorgehen:
+1. Verbinden Sie GND, TxD, RxD des USB-Seriell-Konverters mit GND, RXD0, TXD0 des Wallbox-Mainboards. Achten Sie darauf, dass TxD mit RXD0 und RxD mit TXD0 verbunden ist.
+2. Verbinden Sie GPIO0 mit GND, um den ESP32 in den Programmiermodus zu versetzen.
+3. Schließen Sie den Konverter an Ihren PC an und schalten Sie die Wallbox ein.
+4. Öffnen Sie eine Befehlszeilenschnittstelle und führen Sie folgenden Befehl aus: `esptool.py --baud 460800 --port COM3 read_flash 0x0 0x800000 ESP-backup-8MB.bin`
+> Wenn esptool keine Verbindung herstellen kann, überprüfen Sie die Nummer des USB-Ports und drücken Sie die Reset-Taste SW1 auf dem Wallbox-Mainboard.
+> Der Flash-Inhalt sollte in einer Datei namens ESP-backup-8MB.bin gespeichert werden.
+
+# Flashen der alternativen Firmware
+1. Um die WARP-Firmware zu flashen, lassen Sie die Verbindung bestehen und löschen zunächst den Flash-Inhalt: `esptool.py --chip esp32 erase_flash`
+2. Dann laden Sie die neueste ESP32-Firmware herunter und flashen Sie diese: `esptool.py --baud 460800 --port COM3 --flash_freq 40m -z --flash_mode dout --flash_size detect 0x1000 <Dateiname>.bin`
+3. Trennen Sie GPIO0 von GND und drücken Sie die Reset-Taste SW1 auf dem Wallbox-Mainboard oder schalten Sie es aus und wieder ein, um die alternative Firmware zu starten.
+4. Verbinden Sie sich mit dem neuen WiFi-Netzwerk **warp8enplus-** der Wallbox und öffnen Sie http://10.0.0.1 in einem Webbrowser zum Testen oder Konfigurieren der WLAN-Einstellungen.
+Das war's.
+Auf neuere Versionen können Sie ab jetzt direkt in der WARP-Firmware aktualisieren. Achten Sie darauf, dass Sie nur Versionen aus dem Zweig WARP for other Hardware verwenden.
+
+# Der Weg zurück
+Sollten Sie zu der ursprünglichen ESP32-Firmware zurückkehren wollen, gehen Sie wie folgt vor:
+1. Verbinden Sie GPIO0 mit GND, um den ESP32 beim nächsten Start in den Programmiermodus zu bringen (siehe oben).
+2. Löschen Sie den vorhandenen Inhalt: `esptool.py --chip esp32 erase_flash`
+3. Flashen Sie die gespeicherte Firmware: `esptool.py --chip esp32 --port COM3 write_flash -z --flash_size detect 0x0 ESP-backup-8MB.bin`
+4. Trennen Sie GPIO0 von GND und drücken Sie den Reset-Knopf SW1 auf dem Wallbox-Mainboard oder schalten Sie es aus und wieder ein, um zum Ausgangspunkt zurückzukehren.
+Anschließend müssen Sie die Wallbox mit der App wieder mit Ihrem Netzwerk verbinden.
+
+# Bekannte Probleme
+Da es sich um eine Beta-Version handelt, sind eine Reihe von Funktionen noch nicht implementiert oder führen zu seltsamen Effekten. Einige dieser Probleme sind:
+* Die Systemzeit wird auf ein Datum in der Vergangenheit gesetzt.
+* Der zusätzliche Access Point kann derzeit nicht abgeschaltet werden.
+* Die Zählerdaten werden nur im Protokoll angezeigt.
+* RFID-Handling ist nur testweise implementiert. Derzeit kann jede RFID-Karte zum Starten oder Stoppen des Ladevorgangs verwendet werden.
+* DNS funktioniert nicht. Verwenden Sie vorerst IP-Adressen.
