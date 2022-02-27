@@ -60,7 +60,7 @@ Der Flash-Inhalt sollte in einer Datei namens ESP-backup-8MB.bin gespeichert wer
 
 # Flashen der alternativen Firmware
 1. Um die WARP-Firmware zu flashen, lassen Sie die Verbindung bestehen und löschen zunächst den Flash-Inhalt: `esptool.py --chip esp32 erase_flash`
-2. Dann laden Sie die neueste ESP32-Firmware herunter und flashen Sie diese: `esptool.py --baud 460800 --port COM3 --flash_freq 40m -z --flash_mode dout --flash_size detect 0x1000 <Dateiname>.bin`
+2. Dann laden Sie die neueste ESP32-Firmware ([warp8enplus_firmware_1_2_99](https://github.com/bs-github/esp32-firmware/releases/download/warp8enplus-1.2.99/warp8enplus_firmware_1_2_99_621b9375_merged.bin)) herunter und flashen Sie diese: `esptool.py --baud 460800 --port COM3 --flash_freq 40m -z --flash_mode dout --flash_size detect 0x1000 warp8enplus_firmware_1_2_99_621b9375_merged.bin`
 3. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf dem Wallbox-Mainboard oder schalten Sie es aus und wieder ein, um die alternative Firmware zu starten.
 4. Verbinden Sie sich mit dem neuen WiFi-Netzwerk **warp8enplus-** der Wallbox und öffnen Sie http://10.0.0.1 in einem Webbrowser zum Testen oder Konfigurieren der WLAN-Einstellungen.
 
