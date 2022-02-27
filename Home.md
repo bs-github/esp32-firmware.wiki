@@ -1,4 +1,4 @@
-Dieses Projekt ermöglicht, die Tinkerforge WARP-Firmware als Alternative für die [EN+ 11kW Smart Home Series Wallbox](https://www.en-plustech.com/smart-home-series-ce.html) (AC011K-AE-25) zu verwenden, die z.B. von Autoaid als _Intelligent Wallbox 11kW_ und von Entratek als _Power Dot Eco_ erhältlich ist.
+Dieses Projekt ermöglicht, die [Tinkerforge WARP-Firmware](https://github.com/Tinkerforge/esp32-firmware) als Alternative für die [EN+ 11kW Smart Home Series Wallbox](https://www.en-plustech.com/smart-home-series-ce.html) (AC011K-AE-25) zu verwenden, die z.B. von Autoaid als _Intelligent Wallbox 11kW_ und von Entratek als _Power Dot Eco_ erhältlich ist.
 
 # Warum eine alternative Firmware?
 Die ursprüngliche ESP-Firmware benötigt eine dauerhafte Internetverbindung, um mit einem zentralen OCPP-Server zu kommunizieren. Die Steuerung und Überwachung des Ladevorgangs erfolgt über eine Smartphone-App, die ebenfalls mit diesem zentralen Server kommuniziert. Das kann für Unternehmen nützlich sein, die ihren Kunden alle Ladevorgänge in Rechnung stellen. Für den privaten Gebrauch wollen Sie aber vielleicht nicht alle Ihre Zugangs- und Transaktionsdaten auf einem zentralen Server speichern.
@@ -66,7 +66,14 @@ Der Flash-Inhalt sollte in einer Datei namens ESP-backup-8MB.bin gespeichert wer
 
 Das war's.
 
-Auf neuere Versionen können Sie ab jetzt direkt in der WARP-Firmware aktualisieren. Achten Sie darauf, dass Sie nur Versionen aus dem Zweig _WARP for other Hardware_ verwenden.
+<img src="https://github.com/bs-github/esp32-firmware/blob/warp_on_other_hardware/software/ENplus/img/ENplus ESP32 flash.jpg" alt="How to connect the serial adapter to flash the ESP32" width="47%"/>
+<img src="https://github.com/bs-github/esp32-firmware/blob/warp_on_other_hardware/software/ENplus/img/ENplus ESP32 flash 1.jpg" alt="flash ESP32 detail 1" width="25%"/>
+<img src="https://github.com/bs-github/esp32-firmware/blob/warp_on_other_hardware/software/ENplus/img/ENplus ESP32 flash 2.jpg" alt="flash ESP32 detail 2" width="25%"/>
+
+# Von nun an _over the air_
+Auf neuere Versionen können Sie ab jetzt direkt via WiFi/OTA in der WARP-Firmware aktualisieren. 
+
+Achten Sie darauf, dass Sie nur Versionen aus dem Zweig _WARP for other Hardware_ verwenden.
 
 # Unterstütze GD-Firmwares
 Je nachdem, wann und wo Sie Ihre Wallbox gekauft haben, kann auch der GD-Chip unterschiedliche Firmware-Versionen enthalten. Getestet haben wir 
