@@ -3,7 +3,7 @@ Dieses Projekt ermöglicht, die [Tinkerforge WARP-Firmware](https://github.com/T
 # Warum eine alternative Firmware?
 Die ursprüngliche ESP-Firmware benötigt eine dauerhafte Internetverbindung, um mit einem zentralen OCPP-Server zu kommunizieren. Die Steuerung und Überwachung des Ladevorgangs erfolgt über eine Smartphone-App, die ebenfalls mit diesem zentralen Server kommuniziert. Das kann für Unternehmen nützlich sein, die ihren Kunden alle Ladevorgänge in Rechnung stellen. Für den privaten Gebrauch wollen Sie aber vielleicht nicht alle Ihre Zugangs- und Transaktionsdaten auf einem zentralen Server speichern.
 
-In der alternativen WARP-Firmware läuft ein Webserver, der eine Benutzeroberfläche über jeden Webbrowser auf Ihrem Smartphone, Tablet oder PC bereit stellt. Er kann sich mit Ihrem WiFi-Heimnetzwerk verbinden oder als Access Point sein eigenes WiFi-Netzwerk bereitstellen. Die Überwachung und Steuerung des Ladevorgangs ist auch über universelle APIs möglich.
+Mit der alternativen WARP-Firmware läuft auf der Wallbox ein Webserver, der eine Benutzeroberfläche über jeden Webbrowser auf Ihrem Smartphone, Tablet oder PC bereit stellt. Er kann sich mit Ihrem WiFi-Heimnetzwerk verbinden oder als Access Point sein eigenes WiFi-Netzwerk bereitstellen. Die Überwachung und Steuerung des Ladevorgangs ist auch über universelle APIs möglich.
 
 # Safety first
 Die Hauptplatine der Wallbox enthält zwei Mikroprozessoren mit den folgenden Aufgaben:
@@ -18,13 +18,13 @@ Die Hauptplatine der Wallbox enthält zwei Mikroprozessoren mit den folgenden Au
 * Über-/Unterfrequenzschutz
 * Über-/Untertemperaturschutz
 * Messung von Spannungen, Strömen und Energie
-* Relaissteuerung
+* Potentialfreier Relais-Kontakt
 
 **ESP32 WROVER**
 * WiFi-Kommunikation
 * Start und Stopp des Ladevorgangs
 * Kontrolle der maximalen Ladeleistung
-* SD-Karten-Zugang
+* Micro-SD-Karten-Steckplatz
 * CAN-Schnittstelle
 * RS485-Schnittstelle
 
@@ -50,7 +50,7 @@ Beim GD-Chip ist das optional und nur nötig, wenn Sie auch diesen Chip flashen 
 3. Stellen Sie folgendes ein: Address 0x8000000, Size 0x80000, Data Width 32 bits.
 4. Wählen Sie "Connect to the target", lesen Sie den Inhalt aus und speichern Sie ihn als Datei.
 
-Zum Auslesen und Programmieren des ESP32 benötigen Sie einen USB-Seriell-Adapter für 3,3-Volt-Signale wie den FTDI 232 Adapter und [esptool](https://github.com/espressif/esptool/releases). Es gibt massenweise Anleitungen dazu im Internet. Mit der Python-Kommandozeilenversion von esptool können Sie wie folgt vorgehen:
+Zum Auslesen und Programmieren des ESP32 benötigen Sie einen USB-Seriell-Adapter für 3,3-Volt-Signale wie den FTDI 232 Adapter und [esptool](https://github.com/espressif/esptool/releases). Es gibt massenweise Anleitungen dazu im Internet. Mit der Python-Kommandozeilenversion 3.1 von esptool können Sie wie folgt vorgehen:
 1. Verbinden Sie GND, TxD, RxD des USB-Seriell-Adapters mit GND, RXD0, TXD0 des Wallbox-Mainboards. Achten Sie darauf, dass TxD mit RXD0 und RxD mit TXD0 verbunden ist und dass der Adapter auf 3,3 Volt eingestellt ist.
 2. Verbinden Sie GPIO0 mit GND, um den ESP32 beim nächsten Start in den Programmiermodus zu versetzen.
 3. Schließen Sie den Adapter per USB an Ihren PC an und schalten Sie die Wallbox ein.
@@ -63,7 +63,7 @@ Der Flash-Inhalt sollte in einer Datei namens ESP-backup-8MB.bin gespeichert wer
 2. Dann laden Sie die neueste ESP32-Firmware ([warp8enplus_firmware_1_2_99](https://github.com/bs-github/esp32-firmware/releases/download/warp8enplus-1.2.99/warp8enplus_firmware_1_2_99_621b9375_merged.bin)) herunter und flashen Sie diese: 
 `esptool.py --baud 460800 --port COM3 write_flash --flash_freq 40m -z --flash_mode dout --flash_size detect 0x1000 warp8enplus_firmware_1_2_99_621b9375_merged.bin`
 3. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf dem Wallbox-Mainboard oder schalten Sie es aus und wieder ein, um die alternative Firmware zu starten.
-4. Verbinden Sie sich mit dem neuen WiFi-Netzwerk **warp8enplus-** der Wallbox und öffnen Sie http://10.0.0.1 in einem Webbrowser zum Testen oder Konfigurieren der WLAN-Einstellungen.
+4. Verbinden Sie sich mit dem neuen WiFi-Netzwerk **warp8enplus-** der Wallbox und öffnen Sie http://10.0.0.1 in einem Webbrowser zum Testen oder Konfigurieren der Einstellungen. Die Konfiguration der WLAN-Verbindung finden Sie im Menü.
 
 Das war's.
 
@@ -76,6 +76,8 @@ Auf neuere Versionen können Sie ab jetzt direkt via WiFi/OTA in der WARP-Firmwa
 
 Achten Sie darauf, dass Sie nur Versionen aus dem Zweig _WARP for other Hardware_ verwenden.
 
+Falls die Wallbox wegen Fehlkonfiguration nicht mehr korrekt funktioniert, können Sie die gesamte Konfiguration auf den Auslieferungszustand zurück setzen, indem Sie den Taster SW2 auf der Hauptplatine mehr als 10 Sekunden lang gedrückt halten. Die Bedienoberfläche ist dann wieder - wie direkt nach dem Flashen - über den Access Point erreichbar.
+
 # Unterstütze GD-Firmwares
 Je nachdem, wann und wo Sie Ihre Wallbox gekauft haben, kann auch der GD-Chip unterschiedliche Firmware-Versionen enthalten. Getestet haben wir 
 * 1.0.1435
@@ -85,7 +87,7 @@ Je nachdem, wann und wo Sie Ihre Wallbox gekauft haben, kann auch der GD-Chip un
 * 1.1.805
 * 1.1.812
 
-Auf den ersten Blick waren keine Funktionsunterschiede erkennbar. Einzig die Version 1.1.212 verhält sich speziell. Hier funktioniert der RFID-Kartenleser nicht. Außerdem ist die maximale Stromstärke zwar in Schritten von 1 Ampere einstellbar, in der Praxis werden aber nur 8, 10, 13 und 16 Ampere genutzt. Dafür bleibt die Wallbox auch nachdem die Batterie voll geladen ist in Bereitschaft, so dass auch Stunden später z.B. die Vorklimatisierung gestartet werden kann. Die anderen Versionen schalten nach dem Ende des Ladevorgangs ab.
+Auf den ersten Blick waren keine Funktionsunterschiede erkennbar. Einzig die Version 1.1.212 verhält sich speziell. Hier funktioniert der RFID-Kartenleser nicht. Außerdem ist die maximale Stromstärke zwar in Schritten von 1 Ampere einstellbar, in der Praxis werden aber nur 8, 10, 13 und 16 Ampere genutzt. Dafür bleibt die Wallbox auch nachdem die Batterie voll geladen ist in Bereitschaft, so dass auch Stunden später z.B. die Vorklimatisierung des Autos gestartet werden kann und die Wallbox den Strom dafür liefert. Die anderen Versionen schalten nach dem Ende des Ladevorgangs ab.
 Umschalten von 3 Phasen auf eine Phase lässt die Hardware generell nicht zu.
 
 Wir sind zuversichtlich, dass unsere alternative ESP32-Firmware auch mit anderen GD-Firmware-Versionen funktioniert.
