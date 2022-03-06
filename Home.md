@@ -45,24 +45,24 @@ Sie können bei ausgeschalteter Wallbox die Aufsteckplatine mit der LED-Leiste u
 Es ist immer eine gute Idee, zuerst die Original-Firmware auszulesen und als Datei zu speichern, um einen sicheren Weg zurück zu haben.
 
 Beim GD-Chip ist das optional und nur nötig, wenn Sie auch diesen Chip flashen wollen. Dazu reicht ein günstiger ST-Link V2 Mini STM32 USB-Programmier-Stick in Verbindung mit dem [STM32 ST-LINK Utility](https://www.st.com/en/development-tools/stsw-link004.html).
-1. Verbinden Sie die Pins GND, SWCLK und SWDIO des Programmier-Sticks mit GND, JTCK bzw. JTMS auf dem Mainboard der Wallbox.
+1. Verbinden Sie die Pins GND, SWCLK und SWDIO des Programmier-Sticks mit GND, JTCK bzw. JTMS auf der Wallbox-Hauptplatine.
 2. Verbinden Sie den Programmier-Stick mit dem PC, schalten Sie die Wallbox ein und starten Sie auf dem PC das STM32 ST-LINK Utility.
 3. Stellen Sie folgendes ein: Address 0x8000000, Size 0x80000, Data Width 32 bits.
 4. Wählen Sie "Connect to the target", lesen Sie den Inhalt aus und speichern Sie ihn als Datei.
 
 Zum Auslesen und Programmieren des ESP32 benötigen Sie einen USB-Seriell-Adapter für 3,3-Volt-Signale wie den FTDI 232 Adapter und [esptool](https://github.com/espressif/esptool/releases). Es gibt massenweise Anleitungen dazu im Internet. Mit der Python-Kommandozeilenversion 3.1 von esptool können Sie wie folgt vorgehen:
-1. Verbinden Sie GND, TxD, RxD des USB-Seriell-Adapters mit GND, RXD0, TXD0 des Wallbox-Mainboards. Achten Sie darauf, dass TxD mit RXD0 und RxD mit TXD0 verbunden ist und dass der Adapter auf 3,3 Volt eingestellt ist.
+1. Verbinden Sie GND, TxD, RxD des USB-Seriell-Adapters mit GND, RXD0, TXD0 der Wallbox-Hauptplatine. Achten Sie darauf, dass TxD mit RXD0 und RxD mit TXD0 verbunden ist und dass der Adapter auf 3,3 Volt eingestellt ist.
 2. Verbinden Sie GPIO0 mit GND, um den ESP32 beim nächsten Start in den Programmiermodus zu versetzen.
 3. Schließen Sie den Adapter per USB an Ihren PC an und schalten Sie die Wallbox ein.
 4. Öffnen Sie die Eingabeaufforderung und führen Sie folgenden Befehl aus: `esptool.py --baud 460800 --port COM3 read_flash 0x0 0x800000 ESP-backup-8MB.bin`
-> Wenn esptool keine Verbindung herstellen kann, überprüfen Sie die Nummer des USB-Ports und drücken Sie die Reset-Taste SW1 auf dem Wallbox-Mainboard.
+> Wenn esptool keine Verbindung herstellen kann, überprüfen Sie die Nummer des USB-Ports und drücken Sie die Reset-Taste SW1 auf der Wallbox-Hauptplatine.
 Der Flash-Inhalt sollte in einer Datei namens ESP-backup-8MB.bin gespeichert werden.
 
 # Flashen der alternativen Firmware
 1. Um die WARP-Firmware zu flashen, lassen Sie die Verbindung bestehen und löschen zunächst den Flash-Inhalt: `esptool.py --chip esp32 erase_flash`
 2. Dann laden Sie die neueste ESP32-Firmware ([warp8enplus_firmware_1_2_99](https://github.com/bs-github/esp32-firmware/releases/download/warp8enplus-1.2.99/warp8enplus_firmware_1_2_99_621b9375_merged.bin)) herunter und flashen Sie diese: 
-`esptool.py --baud 460800 --port COM3 write_flash --flash_freq 40m -z --flash_mode dout --flash_size detect 0x1000 warp8enplus_firmware_1_2_99_621b9375_merged.bin`
-3. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf dem Wallbox-Mainboard oder schalten Sie es aus und wieder ein, um die alternative Firmware zu starten.
+`esptool.py --chip esp32 --port COM3 write_flash -z --flash_size detect 0x1000 warp8enplus_firmware_1_2_99_621b9375_merged.bin`
+3. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf der Wallbox-Hauptplatine oder schalten Sie es aus und wieder ein, um die alternative Firmware zu starten.
 4. Verbinden Sie sich mit dem neuen WiFi-Netzwerk **warp8enplus-** der Wallbox und öffnen Sie http://10.0.0.1 in einem Webbrowser zum Testen oder Konfigurieren der Einstellungen. Die Konfiguration der WLAN-Verbindung finden Sie im Menü.
 
 Das war's.
@@ -76,7 +76,7 @@ Auf neuere Versionen können Sie ab jetzt direkt via WiFi/OTA in der WARP-Firmwa
 
 Achten Sie darauf, dass Sie nur Versionen aus dem Zweig _WARP for other Hardware_ verwenden.
 
-Falls die Wallbox wegen Fehlkonfiguration nicht mehr korrekt funktioniert, können Sie die gesamte Konfiguration auf den Auslieferungszustand zurück setzen, indem Sie den Taster SW2 auf der Hauptplatine mehr als 10 Sekunden lang gedrückt halten. Die Bedienoberfläche ist dann wieder - wie direkt nach dem Flashen - über den Access Point erreichbar.
+Falls die Wallbox wegen Fehlkonfiguration nicht mehr korrekt funktioniert, können Sie die gesamte Konfiguration auf den Auslieferungszustand zurück setzen, indem Sie den Taster SW2 auf der Wallbox-Hauptplatine mehr als 10 Sekunden lang gedrückt halten. Die Bedienoberfläche ist dann wieder - wie direkt nach dem Flashen - über den Access Point erreichbar.
 
 # Unterstütze GD-Firmwares
 Je nachdem, wann und wo Sie Ihre Wallbox gekauft haben, kann auch der GD-Chip unterschiedliche Firmware-Versionen enthalten. Getestet haben wir 
@@ -100,7 +100,7 @@ Sollten Sie zu der ursprünglichen ESP32-Firmware zurückkehren wollen, gehen Si
 1. Verbinden Sie den USB-Seriell-Adapter wie oben beschrieben und GPIO0 mit GND, um den ESP32 beim nächsten Start in den Programmiermodus zu bringen.
 2. Löschen Sie den vorhandenen Inhalt: `esptool.py --chip esp32 erase_flash`
 3. Flashen Sie die gespeicherte Firmware: `esptool.py --chip esp32 --port COM3 write_flash -z --flash_size detect 0x0 ESP-backup-8MB.bin`
-4. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf dem Wallbox-Mainboard oder schalten Sie es aus und wieder ein, um die ursprüngliche Firmware zu starten.
+4. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf der Wallbox-Hauptplatine oder schalten Sie es aus und wieder ein, um die ursprüngliche Firmware zu starten.
 
 Anschließend müssen Sie die Wallbox mit der App wieder mit Ihrem Netzwerk verbinden.
 
