@@ -1,9 +1,9 @@
-Dieses Projekt ermöglicht, die [Tinkerforge WARP-Firmware](https://github.com/Tinkerforge/esp32-firmware) als Alternative für die [EN+ 11kW Smart Home Series Wallbox](https://www.en-plustech.com/smart-home-series-ce.html) (AC011K-AE-25) zu verwenden, die z.B. von Autoaid als _Intelligent Wallbox 11kW_ und von Entratek als _Power Dot Eco_ erhältlich ist.
+Dieses Projekt ermöglicht, die [Tinkerforge WARP-Firmware](https://github.com/Tinkerforge/esp32-firmware) als Alternative für die [EN+ 11kW Smart Home Series Wallbox](https://www.en-plustech.com/smart-home-series-ce.html) (AC011K-AE-25) zu verwenden, die z.B. von Autoaid als _Intelligent Wallbox 11kW_ und von Entratek als _Power Dot Eco_ erhältlich ist. Inzwischen gibt es sie auch von AMS Energy und mit EVSEDO-Branding bei Otto, Saturn und Mediamarkt.
 
 # Warum eine alternative Firmware?
-Die ursprüngliche ESP-Firmware benötigt eine dauerhafte Internetverbindung, um mit einem zentralen OCPP-Server zu kommunizieren. Die Steuerung und Überwachung des Ladevorgangs erfolgt über eine Smartphone-App, die ebenfalls mit diesem zentralen Server kommuniziert. Das kann für Unternehmen nützlich sein, die ihren Kunden alle Ladevorgänge in Rechnung stellen. Für den privaten Gebrauch wollen Sie aber vielleicht nicht alle Ihre Zugangs- und Transaktionsdaten auf einem zentralen Server speichern.
+Die ursprüngliche Firmware benötigt eine dauerhafte Internetverbindung, um mit einem zentralen OCPP-Server zu kommunizieren. Die Steuerung und Überwachung des Ladevorgangs erfolgt über eine Smartphone-App, die ebenfalls mit diesem zentralen Server kommuniziert. Das kann für Unternehmen nützlich sein, die ihren Kunden alle Ladevorgänge in Rechnung stellen. Für den privaten Gebrauch wollen Sie aber vielleicht nicht alle Ihre Zugangs- und Transaktionsdaten auf einem zentralen Server speichern.
 
-Mit der alternativen WARP-Firmware läuft auf der Wallbox ein Webserver, der eine Benutzeroberfläche über jeden Webbrowser auf Ihrem Smartphone, Tablet oder PC bereit stellt. Er kann sich mit Ihrem WiFi-Heimnetzwerk verbinden oder als Access Point sein eigenes WiFi-Netzwerk bereitstellen. Die Überwachung und Steuerung des Ladevorgangs ist auch über universelle APIs möglich.
+Mit der alternativen WARP-Firmware läuft auf der Wallbox ein Webserver, der eine Benutzeroberfläche über jeden Webbrowser auf Ihrem Smartphone, Tablet oder PC bereit stellt. Er kann sich mit Ihrem WiFi-Heimnetzwerk verbinden oder als Access Point sein eigenes WiFi-Netzwerk bereitstellen. Die Überwachung und Steuerung des Ladevorgangs ist auch über universelle APIs möglich. Damit lässt sich beispielswese relativ einfach eine Solar-Überschussladung realisieren.
 
 # Safety first
 Die Hauptplatine der Wallbox enthält zwei Mikroprozessoren mit den folgenden Aufgaben:
@@ -19,18 +19,20 @@ Die Hauptplatine der Wallbox enthält zwei Mikroprozessoren mit den folgenden Au
 * Über-/Untertemperaturschutz
 * Messung von Spannungen, Strömen und Energie
 * Potentialfreier Relais-Kontakt
+* CAN-Schnittstelle
 
 **ESP32 WROVER**
 * WiFi-Kommunikation
 * Start und Stopp des Ladevorgangs
 * Kontrolle der maximalen Ladeleistung
 * Micro-SD-Karten-Steckplatz
-* CAN-Schnittstelle
 * RS485-Schnittstelle
 
 Zusätzlich gibt es eine **Aufsteckplatine** mit folgenden Funktionen:
 * RFID-Kartenleser
 * LED-Statusanzeige
+
+<img src="https://github.com/bs-github/esp32-firmware/blob/warp_on_other_hardware/software/ENplus/img/ENplus_Wallbox_Schaltplan.png" alt="Schaltplan"/>
 
 Der GD-Chip kommuniziert mit dem ESP32 und der Aufsteckplatine über getrennte serielle UART-Verbindungen. Wenn eine Micro-SD-Karte eingesteckt ist, speichert die Original-Firmware darauf Log-Files. Die CAN-Schnittelle und die RS485-Schnittstelle werden von der Firmware derzeit nicht verwendet.
 
@@ -59,10 +61,10 @@ Zum Auslesen und Programmieren des ESP32 benötigen Sie einen USB-Seriell-Adapte
 Der Flash-Inhalt sollte in einer Datei namens ESP-backup-8MB.bin gespeichert werden.
 
 # Flashen der alternativen Firmware
-1. Um die WARP-Firmware zu flashen, lassen Sie die Verbindung bestehen und löschen zunächst den Flash-Inhalt: `esptool.py --chip esp32 erase_flash`
+1. Um die WARP-Firmware zu flashen, lassen Sie nach dem Auslesen des ESP32 die Verbindung bestehen und löschen zunächst den Flash-Inhalt: `esptool.py --chip esp32 erase_flash`
 2. Dann laden Sie die neueste ESP32-Firmware ([warp8enplus_firmware_1_2_99](https://github.com/bs-github/esp32-firmware/releases/download/warp8enplus-1.2.99/warp8enplus_firmware_1_2_99_621b9375_merged.bin)) herunter und flashen Sie diese: 
 `esptool.py --chip esp32 --port COM3 write_flash -z --flash_size detect 0x1000 warp8enplus_firmware_1_2_99_621b9375_merged.bin`
-3. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf der Wallbox-Hauptplatine oder schalten Sie es aus und wieder ein, um die alternative Firmware zu starten.
+3. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf der Wallbox-Hauptplatine oder schalten Sie die Wallbox aus und wieder ein, um die alternative Firmware zu starten.
 4. Verbinden Sie sich mit dem neuen WiFi-Netzwerk **warp8enplus-** der Wallbox und öffnen Sie http://10.0.0.1 in einem Webbrowser zum Testen oder Konfigurieren der Einstellungen. Die Konfiguration der WLAN-Verbindung finden Sie im Menü.
 
 Das war's.
@@ -76,9 +78,9 @@ Auf neuere Versionen können Sie ab jetzt direkt via WiFi/OTA in der WARP-Firmwa
 
 Achten Sie darauf, dass Sie nur Versionen aus dem Zweig _WARP for other Hardware_ verwenden.
 
-Falls die Wallbox wegen Fehlkonfiguration nicht mehr korrekt funktioniert, können Sie die gesamte Konfiguration auf den Auslieferungszustand zurück setzen, indem Sie den Taster SW2 auf der Wallbox-Hauptplatine mehr als 10 Sekunden lang gedrückt halten. Die Bedienoberfläche ist dann wieder - wie direkt nach dem Flashen - über den Access Point erreichbar.
+Falls die Wallbox einmal wegen Fehlkonfiguration nicht mehr korrekt funktionieren sollte, können Sie die gesamte Konfiguration auf den Auslieferungszustand zurücksetzen, indem Sie den Taster SW2 auf der Wallbox-Hauptplatine mehr als 10 Sekunden lang gedrückt halten. Die Bedienoberfläche ist dann wieder - wie direkt nach dem Flashen - über den Access Point erreichbar.
 
-# Unterstütze GD-Firmwares
+# Unterstützte GD-Firmwares
 Je nachdem, wann und wo Sie Ihre Wallbox gekauft haben, kann auch der GD-Chip unterschiedliche Firmware-Versionen enthalten. Getestet haben wir 
 * 1.0.1435
 * 1.1.212
@@ -100,7 +102,7 @@ Sollten Sie zu der ursprünglichen ESP32-Firmware zurückkehren wollen, gehen Si
 1. Verbinden Sie den USB-Seriell-Adapter wie oben beschrieben und GPIO0 mit GND, um den ESP32 beim nächsten Start in den Programmiermodus zu bringen.
 2. Löschen Sie den vorhandenen Inhalt: `esptool.py --chip esp32 erase_flash`
 3. Flashen Sie die gespeicherte Firmware: `esptool.py --chip esp32 --port COM3 write_flash -z --flash_size detect 0x0 ESP-backup-8MB.bin`
-4. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf der Wallbox-Hauptplatine oder schalten Sie es aus und wieder ein, um die ursprüngliche Firmware zu starten.
+4. Trennen Sie die Verbindung zwischen GPIO0 und GND und drücken Sie die Reset-Taste SW1 auf der Wallbox-Hauptplatine oder schalten Sie die Wallbox aus und wieder ein, um die ursprüngliche Firmware zu starten.
 
 Anschließend müssen Sie die Wallbox mit der App wieder mit Ihrem Netzwerk verbinden.
 
