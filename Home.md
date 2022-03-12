@@ -3,7 +3,19 @@ Dieses Projekt ermöglicht, die [Tinkerforge WARP-Firmware](https://github.com/T
 # Warum eine alternative Firmware?
 Die ursprüngliche Firmware benötigt eine dauerhafte Internetverbindung, um mit einem zentralen OCPP-Server zu kommunizieren. Die Steuerung und Überwachung des Ladevorgangs erfolgt über eine Smartphone-App, die ebenfalls mit diesem zentralen Server kommuniziert. Das kann für Unternehmen nützlich sein, die ihren Kunden alle Ladevorgänge in Rechnung stellen. Für den privaten Gebrauch wollen Sie aber vielleicht nicht alle Ihre Zugangs- und Transaktionsdaten auf einem zentralen Server speichern.
 
-Mit der alternativen WARP-Firmware läuft auf der Wallbox ein Webserver, der eine Benutzeroberfläche über jeden Webbrowser auf Ihrem Smartphone, Tablet oder PC bereit stellt. Er kann sich mit Ihrem WiFi-Heimnetzwerk verbinden oder als Access Point sein eigenes WiFi-Netzwerk bereitstellen. Die Überwachung und Steuerung des Ladevorgangs ist auch über universelle APIs möglich. Damit lässt sich beispielswese relativ einfach eine Solar-Überschussladung realisieren.
+Mit der alternativen WARP-Firmware läuft auf der Wallbox ein Webserver, der eine Benutzeroberfläche über jeden Webbrowser auf Ihrem Smartphone, Tablet oder PC bereit stellt. Er kann sich mit Ihrem WiFi-Heimnetzwerk verbinden oder als Access Point sein eigenes WiFi-Netzwerk aufspannen. Die Überwachung und Steuerung des Ladevorgangs ist auch über universelle APIs möglich. Damit lässt sich beispielsweise relativ einfach eine Solar-Überschussladung realisieren.
+
+Die aktuelle Beta-Version der alternativen Firmware hat folgende Features:
+* Autostart (Laden direkt nach Einstecken) aktivierbar
+* RFID-Ladestart und -stop möglich
+* Betrieb als Access Point oder als WiFi Client möglich
+* Bedienung, Konfiguration und Monitoring über eigene Web-Oberfläche möglich
+* Ändern der Ladestromstärke ohne Ladeunterbrechung möglich
+* Lastmanagement möglich
+* MQTT-Unterstützung für externe Steuerung und Monitoring
+* HTTP-API verfügbar
+* Anzeige von Ladedaten wie Spannungen, Ströme, Stromzähler (momentan nur im Ereignis-Log)
+* Firmware-Aktualisierung über Web-Oberfläche möglich
 
 # Safety first
 Die Hauptplatine der Wallbox enthält zwei Mikroprozessoren mit den folgenden Aufgaben:
@@ -34,9 +46,9 @@ Zusätzlich gibt es eine **Aufsteckplatine** mit folgenden Funktionen:
 
 <img src="https://github.com/bs-github/esp32-firmware/blob/warp_on_other_hardware/software/ENplus/img/ENplus_Wallbox_Schaltplan.png" alt="Schaltplan"/>
 
-Der GD-Chip kommuniziert mit dem ESP32 und der Aufsteckplatine über getrennte serielle UART-Verbindungen. Wenn eine Micro-SD-Karte eingesteckt ist, speichert die Original-Firmware darauf Log-Files. Die CAN-Schnittelle und die RS485-Schnittstelle werden von der Firmware derzeit nicht verwendet.
+Der GD-Chip kommuniziert mit dem ESP32 und der Aufsteckplatine über getrennte serielle UART-Verbindungen. Wenn eine Micro-SD-Karte eingesteckt ist, speichert die Original-Firmware darauf Log-Files. Die CAN-Schnittstelle und die RS485-Schnittstelle werden von der Firmware derzeit nicht verwendet.
 
-Dieses Projekt ersetzt nur die ESP32-Firmware. Alle sicherheitsrelevanten Funktionen, für die der GD-Chip zuständig ist, bleiben erhalten.
+Beide Mikroprozessoren haben ihre eigene Firmware. Dieses Projekt ersetzt nur die ESP32-Firmware. Alle sicherheitsrelevanten Funktionen, für die der GD-Chip zuständig ist, bleiben erhalten.
 
 # Vorsicht ist die Mutter der Porzellankiste
 Zunächst ein unvermeidlicher Hinweis:
